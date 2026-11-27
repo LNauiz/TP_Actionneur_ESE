@@ -1,0 +1,5 @@
+../Core/Src/app.c:26:6:init_device	1
+../Core/Src/app.c:112:9:shell_uart3_transmit	1
+../Core/Src/app.c:118:9:shell_uart3_receive	1
+../Core/Src/app.c:124:6:HAL_UART_RxCpltCallback	2
+../Core/Src/app.c:131:6:loop	1
