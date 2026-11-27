@@ -37,6 +37,7 @@ void controlInit(h_control_t *hctrl,
     hctrl->b2 = b2;
 
     hctrl->loop_status = LOOP_OPENED;
+    hctrl->pwm_status = PWM_DISABLED;
 
     hctrl->reset = 1;
 
@@ -105,10 +106,15 @@ void controlUpdate(h_control_t *hctrl)
 
 void controlUpdateMotorSpeed(h_control_t *hctrl){
 	if(hctrl->pwm_status == PWM_DISABLED || hctrl->loop_status == LOOP_UNDEFINED){
-		motorStop(hctrl->hmotor);
+		if(hctrl->hmotor->started){
+			motorStop(hctrl->hmotor);
+		}
 	}
 	else{
-		motorSetDutyCycle(hctrl->hmotor, (1 + hctrl->u_k/hctrl->hmotor->speed_max)/2);
+		if(!hctrl->hmotor->started){
+			motorStart(hctrl->hmotor);
+		}
+		motorSetDutyCycle(hctrl->hmotor, (1.0f + hctrl->u_k / hctrl->hmotor->speed_max) / 2.0f);
 	}
 
 }
@@ -171,6 +177,7 @@ int controlShellResetCoeff(h_shell_t* h_shell, int argc, char** argv){
 	controlSetCoeff(&h_control1, "b0", 0);
 	controlSetCoeff(&h_control1, "b1", 0);
 	controlSetCoeff(&h_control1, "b2", 0);
+	return 0;
 }
 
 int controlShellSetPwnEnable(h_shell_t* h_shell, int argc, char** argv){
