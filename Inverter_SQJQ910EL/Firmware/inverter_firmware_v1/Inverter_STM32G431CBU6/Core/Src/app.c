@@ -23,6 +23,8 @@ static char shell_uart3_received_char;
 static uint32_t loop_number = 0;
 static StateInput_t state_input;
 
+extern volatile uint8_t analog_overcurrent_flag;
+
 void init_device(void){
 
 
@@ -98,8 +100,8 @@ void init_device(void){
 	// MOTOR INIT
 	motorInit(&h_motor1, &htim1, TIM_CHANNEL_1 | TIM_CHANNEL_2, 1, 24, 1500); // K, Vmax, speed_max
 
-	// CONTROL INIT
-	controlInit(&h_control1, &h_motor1, &h_encoder1, 0, 0, 0, 0, 0);
+	// CONTROL INIT (PI initial : Kp=0.5, Ki=5.0, Te=0.01s -> a1=-1, a2=0, b0=0.55, b1=-0.5, b2=0)
+	controlInit(&h_control1, &h_motor1, &h_encoder1, -1.0f, 0.0f, 0.55f, -0.5f, 0.0f);
 
 	// TICK INIT
 	HAL_TIM_Base_Start_IT(&htim4);
@@ -147,7 +149,10 @@ void loop(){
 	}
 
 	//	Every 1 sec
-	if(loop_number%100 == 0){
+	if (loop_number % 100 == 0) {
+//		printf("target:%.0f speed:%.1f u:%.1f ccr:%lu oc:%d\r\n",
+//		       h_control1.target, encoderGetSpeed(&h_encoder1),
+//		       h_control1.u_k, h_motor1.ccr, analog_overcurrent_flag);
 	}
 
 

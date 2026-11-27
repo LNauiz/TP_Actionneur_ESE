@@ -70,10 +70,25 @@ void controlSetLoop(h_control_t *hctrl, loop_t mode){
 
 /**
  * @brief Mise à jour du contrôleur
- * @param consigne (target)
+ * @param hctrl Pointeur sur la structure de contrôle
  */
 void controlUpdate(h_control_t *hctrl)
 {
+    /* Remise à zéro de la mémoire si reset demandé ou PWM désactivée */
+    if (hctrl->reset || hctrl->pwm_status == PWM_DISABLED)
+    {
+        hctrl->e_k = 0;
+        hctrl->e_k_1 = 0;
+        hctrl->e_k_2 = 0;
+
+        hctrl->u_k = 0;
+        hctrl->u_k_1 = 0;
+        hctrl->u_k_2 = 0;
+
+        hctrl->reset = 0;
+        return;
+    }
+
     /* Calcul erreur */
 	hctrl->e_k = hctrl->target - encoderGetSpeed(hctrl->hencoder);
 
@@ -85,6 +100,16 @@ void controlUpdate(h_control_t *hctrl)
     	            + hctrl->b2 * hctrl->e_k_2
     	            - hctrl->a1 * hctrl->u_k_1
     	            - hctrl->a2 * hctrl->u_k_2;
+
+        /* Saturation anti-windup (u_k est exprimé en RPM) */
+        if (hctrl->u_k > hctrl->hmotor->speed_max)
+        {
+            hctrl->u_k = hctrl->hmotor->speed_max;
+        }
+        else if (hctrl->u_k < -hctrl->hmotor->speed_max)
+        {
+            hctrl->u_k = -hctrl->hmotor->speed_max;
+        }
     }
     else if(hctrl->loop_status == LOOP_OPENED)
     {
@@ -122,6 +147,7 @@ void controlUpdateMotorSpeed(h_control_t *hctrl){
 int controlSetCoeff(h_control_t *hctrl, char* coeff, float value){
 	hctrl->pwm_status = PWM_DISABLED;
 	hctrl->target = 0;
+	hctrl->reset = 1;
 	hctrl->hmotor->ccr = __HAL_TIM_GET_AUTORELOAD(hctrl->hmotor->htim)/2;
 	hctrl->hmotor->ccr_target = __HAL_TIM_GET_AUTORELOAD(hctrl->hmotor->htim)/2;
 

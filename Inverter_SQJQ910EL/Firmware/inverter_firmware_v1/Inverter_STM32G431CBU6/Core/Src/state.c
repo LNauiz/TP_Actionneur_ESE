@@ -77,14 +77,15 @@ void FSM_Update(h_control_t *hctrl){
 
 		}
 		// Set ouputs
-		if(hctrl->pwm_status == PWM_ENABLED){
-			if(hctrl->hmotor->started == 0){
-				motorStart(hctrl->hmotor);
-				hctrl->hmotor->started = 1;
-			}
+		if (hctrl->pwm_status == PWM_ENABLED) {
+		    if (hctrl->hmotor->started == 0) {
+		        motorStart(hctrl->hmotor);
+		    }
 		}
-		else if(hctrl->pwm_status == PWM_ENABLED){
-			motorStop(hctrl->hmotor);
+		else if (hctrl->pwm_status == PWM_DISABLED) {
+		    if (hctrl->hmotor->started == 1) {
+		        motorStop(hctrl->hmotor);
+		    }
 		}
 		break;
 	}
@@ -111,14 +112,17 @@ void FSM_Update(h_control_t *hctrl){
 
 		}
 
-		// Set ouputs
-		if(hctrl->pwm_status == PWM_ENABLED){
-			motorStart(hctrl->hmotor);
-		}
-		else if(hctrl->pwm_status == PWM_ENABLED){
-			motorStop(hctrl->hmotor);
-		}
-
+		// Set outputs
+				if (hctrl->pwm_status == PWM_ENABLED) {
+				    if (hctrl->hmotor->started == 0) {
+				        motorStart(hctrl->hmotor);
+				    }
+				}
+				else if (hctrl->pwm_status == PWM_DISABLED) {
+				    if (hctrl->hmotor->started == 1) {
+				        motorStop(hctrl->hmotor);
+				    }
+				}
 		break;
 	}
 
