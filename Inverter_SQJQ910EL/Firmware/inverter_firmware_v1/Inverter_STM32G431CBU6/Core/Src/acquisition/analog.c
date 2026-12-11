@@ -38,26 +38,29 @@ HAL_StatusTypeDef analogInputPrint(h_analoginput_t *analogInput)
 
 #include "control/control.h" // À ajouter en haut de analog.c
 
-static uint8_t oc_counter = 0;
+void analogInputUpdate(h_analoginput_t *analogInput)
+{
+    for (int idx = 0; idx < analogInput->nb_channels; idx++) {
+        analogInput->values[idx] = (((float)analogInput->raw_values[idx] * 3.3f / 4096.0f)
+                                    - analogInput->offset[idx]) * analogInput->gain[idx];
+    }
+}
 
-void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc){
-	float i_u_inst = (((float)h_analogInput1.raw_values[3] * 3.3f / 4096.0f) - h_analogInput1.offset[3]) * h_analogInput1.gain[3];
-	h_analogInput1.values[3] = i_u_inst;
-	I_u = (i_u_inst < 0.0f) ? -i_u_inst : i_u_inst;
+void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
+{
+    /* 1. Conversion immédiate des mesures brutes en Volt / Ampères */
+    analogInputUpdate(&h_analogInput1);
 
-	if(I_u > 20.0f){
-		oc_counter++;
-		if(oc_counter >= 10){ // 10 mesures consécutives pour ignorer le bruit PWM
-			analog_overcurrent_flag = 1;
-			h_control1.pwm_status = PWM_DISABLED;
-			motorStop(&h_motor1);
-		}
-	} else {
-		oc_counter = 0;
-	}
+    /* 2. Récupération du courant phase U (capteur LEM GO 10-SME/SP3) */
+    I_u = h_analogInput1.values[3];
 
-	idx_div = (idx_div + 1) % DIV_FREQ;
-	if(idx_div == 0) {
-		analogInputPrint(&h_analogInput1);
-	}
+    /* 3. Protection surintensité matérielle/logicielle (sans printf !) */
+    if (I_u > 20.0f || I_u < -20.0f) {
+        h_control1.pwm_status = PWM_DISABLED;
+        motorStop(&h_motor1);
+        return;
+    }
+
+    /* 4. Exécution de la boucle interne de courant C_I(s) */
+    controlCurrentUpdate(&h_control1, I_u);
 }

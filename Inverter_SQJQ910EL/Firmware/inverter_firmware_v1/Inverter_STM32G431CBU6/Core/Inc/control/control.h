@@ -29,24 +29,37 @@ typedef enum{
 } enable_pwm_t;
 
 typedef struct h_control_struct {
-	h_motor_t* hmotor;
+    h_motor_t* hmotor;
     h_encoder_t* hencoder;
 
-    float target; // en RPM
-
-    /* Coefficients du correcteur */
+    /* --- Boucle externe : Vitesse C_Omega(s) (100 Hz) --- */
+    float target; // Consigne en RPM (Vr)
     float a0, a1, a2;
     float b0, b1, b2;
+    float e_k, e_k_1, e_k_2;
+    float u_k, u_k_1, u_k_2; // Sortie de C_Omega(s) -> consigne de courant I_ref
 
-    /* États du système (mémoire) */
-    float e_k, e_k_1, e_k_2; // Error en RPM
-    float u_k, u_k_1, u_k_2; // Commande en duty cycle entre -1 et 1
+    /* --- Saturation --- */
+    float i_max; // Courant max en Ampères (ex: 10.0 A)
+
+    /* --- Boucle interne : Courant C_I(s) (Haute fréquence) --- */
+    float i_target;     // Consigne de courant après saturation (A)
+    float i_meas;       // Courant mesuré (A)
+    float kp_i;         // Gain proportionnel de C_I
+    float ki_i;         // Gain intégral de C_I (multiplié par Te_i)
+    float i_err;        // Erreur de courant
+    float i_integral;   // Terme intégral (avec anti-windup)
+    float v_cmd;        // Tension de commande V(s) normalisée entre -1 et +1
 
     loop_t loop_status;
     enable_pwm_t pwm_status;
     uint8_t reset;
-
 } h_control_t;
+
+/* Nouvelle fonction rapide appelée depuis l'interruption ADC */
+void controlCurrentUpdate(h_control_t *hctrl, float measured_current);
+int controlShellSetCurrentGains(h_shell_t* h_shell, int argc, char** argv);
+int controlShellSetIMax(h_shell_t* h_shell, int argc, char** argv);
 
 extern h_control_t h_control1;
 
@@ -61,5 +74,6 @@ int controlShellResetCoeff(h_shell_t* h_shell, int argc, char** argv);
 int controlShellSetPwnEnable(h_shell_t* h_shell, int argc, char** argv);
 int controlShellSetPwnDisable(h_shell_t* h_shell, int argc, char** argv);
 int controlShellSetTarget(h_shell_t* h_shell, int argc, char** argv);
+int controlShellGetCurrent(h_shell_t* h_shell, int argc, char** argv);
 
 #endif /* SRC_CONTROL_CONTROL_H_ */

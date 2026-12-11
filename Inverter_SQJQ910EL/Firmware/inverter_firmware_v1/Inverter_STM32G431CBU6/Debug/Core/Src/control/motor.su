@@ -2,10 +2,10 @@
 ../Core/Src/control/motor.c:39:19:motorSetSpeed	16	static
 ../Core/Src/control/motor.c:54:19:motorSetDutyCycle	16	static
 ../Core/Src/control/motor.c:66:19:motorUpdate	24	static
-../Core/Src/control/motor.c:91:19:motorStart	16	static
-../Core/Src/control/motor.c:111:19:motorStop	16	static
-../Core/Src/control/motor.c:129:19:motorPrint	32	static
-../Core/Src/control/motor.c:138:5:motorShellSetDuty	32	static
-../Core/Src/control/motor.c:148:5:motorShellSetRPM	32	static
-../Core/Src/control/motor.c:158:5:motorShellStart	24	static
-../Core/Src/control/motor.c:164:5:motorShellStop	24	static
+../Core/Src/control/motor.c:83:19:motorStart	16	static
+../Core/Src/control/motor.c:103:19:motorStop	16	static
+../Core/Src/control/motor.c:121:19:motorPrint	32	static
+../Core/Src/control/motor.c:130:5:motorShellSetDuty	32	static
+../Core/Src/control/motor.c:140:5:motorShellSetRPM	32	static
+../Core/Src/control/motor.c:150:5:motorShellStart	24	static
+../Core/Src/control/motor.c:156:5:motorShellStop	24	static

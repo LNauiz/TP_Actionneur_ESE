@@ -1,3 +1,4 @@
 ../Core/Src/acquisition/analog.c:17:19:analogInputInit	24	static
 ../Core/Src/acquisition/analog.c:24:19:analogInputPrint	24	static
-../Core/Src/acquisition/analog.c:43:6:HAL_ADC_ConvCpltCallback	24	static
+../Core/Src/acquisition/analog.c:41:6:analogInputUpdate	24	static
+../Core/Src/acquisition/analog.c:49:6:HAL_ADC_ConvCpltCallback	16	static

@@ -2,4 +2,4 @@
 ../Core/Src/app.c:114:9:shell_uart3_transmit	1
 ../Core/Src/app.c:120:9:shell_uart3_receive	1
 ../Core/Src/app.c:126:6:HAL_UART_RxCpltCallback	2
-../Core/Src/app.c:133:6:loop	1
+../Core/Src/app.c:133:6:loop	2

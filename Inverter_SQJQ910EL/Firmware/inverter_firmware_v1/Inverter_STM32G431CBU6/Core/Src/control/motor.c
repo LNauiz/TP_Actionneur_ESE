@@ -63,30 +63,22 @@ HAL_StatusTypeDef motorSetDutyCycle(h_motor_t *motor, float duty){
 }
 
 /* Application PWM (complémentaire décalée) */
-HAL_StatusTypeDef motorUpdate(h_motor_t *motor){
+HAL_StatusTypeDef motorUpdate(h_motor_t *motor)
+{
+    uint32_t ARR = __HAL_TIM_GET_AUTORELOAD(motor->htim);
+    motor->ccr_target = (uint32_t)(motor->duty * ARR);
 
-	uint32_t ARR = __HAL_TIM_GET_AUTORELOAD(motor->htim);
-	motor->ccr_target = (uint32_t)(motor->duty * ARR);
+    if (motor->ccr_target > ARR - 10) motor->ccr_target = ARR - 10;
+    if (motor->ccr_target < 10)       motor->ccr_target = 10;
 
-	if(motor->ccr_target > ARR - 10) motor->ccr_target = ARR - 10;
-	if(motor->ccr_target < 10) motor->ccr_target = 10;
+    /* Affectation directe (indispensable pour la boucle de courant rapide) */
+    motor->ccr = motor->ccr_target;
 
-	if(motor->ccr + 50 < motor->ccr_target){
-		motor->ccr += 50;
-	}
-	else if (motor->ccr > motor->ccr_target + 50){
-		motor->ccr -= 50;
-	}
-	else{
-		motor->ccr = motor->ccr_target;
-	}
+    __HAL_TIM_SET_COMPARE(motor->htim, TIM_CHANNEL_1, motor->ccr);
+    __HAL_TIM_SET_COMPARE(motor->htim, TIM_CHANNEL_2, ARR - motor->ccr);
 
-	__HAL_TIM_SET_COMPARE(motor->htim, TIM_CHANNEL_1, motor->ccr);
-	__HAL_TIM_SET_COMPARE(motor->htim, TIM_CHANNEL_2, ARR - motor->ccr);
-
-	return HAL_OK;
+    return HAL_OK;
 }
-
 /* Start */
 HAL_StatusTypeDef motorStart(h_motor_t *motor){
 

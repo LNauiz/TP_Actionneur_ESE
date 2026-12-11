@@ -131,30 +131,13 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
 }
 
 void loop(){
+    loop_number++;
+    // Every 10 ms
+    encoderUpdate(&h_encoder1);
+    FSM_Update(&h_control1);
+    controlUpdate(&h_control1);
 
-
-
-
-	loop_number++;
-	//	Every 10 ms
-
-	encoderUpdate(&h_encoder1);
-	FSM_Update(&h_control1);
-	controlUpdate(&h_control1);
-	controlUpdateMotorSpeed(&h_control1);
-
-	// Every 100 ms
-	if(loop_number%10 == 0){
-
-	}
-
-	//	Every 1 sec
-	if (loop_number % 100 == 0) {
-//		printf("target:%.0f speed:%.1f u:%.1f ccr:%lu oc:%d\r\n",
-//		       h_control1.target, encoderGetSpeed(&h_encoder1),
-//		       h_control1.u_k, h_motor1.ccr, analog_overcurrent_flag);
-	}
-
-
-
+    if (h_control1.loop_status != LOOP_CLOSED) {
+        controlUpdateMotorSpeed(&h_control1);
+    }
 }
